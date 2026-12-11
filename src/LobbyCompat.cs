@@ -137,29 +137,16 @@ internal static class LobbyCompat
 	}
 }
 
-/// <summary>
-/// 重载时临时建的 LoadRunLobby 需要一个监听器；我们不走大厅界面，全部空实现。
-/// 两个版本的 ILoadRunLobbyListener 方法签名不同（PlayerConnected 的参数类型变了），
-/// 所以不静态实现接口，而是用 DispatchProxy 在运行时按当前游戏版本的接口生成实现。
-/// </summary>
-public class SilentLobbyListener : DispatchProxy
+internal sealed class SilentLobbyListener : ILoadRunLobbyListener
 {
-	public static ILoadRunLobbyListener Create()
-	{
-		return DispatchProxy.Create<ILoadRunLobbyListener, SilentLobbyListener>();
-	}
+	public void PlayerConnected(LoadRunLobbyPlayer player) { }
+	public void RemotePlayerDisconnected(ulong playerId) { }
+	public Task<bool> ShouldAllowRunToBegin() => Task.FromResult(true);
+	public void BeginRun() { }
+	public void PlayerReadyChanged(ulong playerId) { }
 
-	protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
+	public void LocalPlayerDisconnected(NetErrorInfo info)
 	{
-		switch (targetMethod?.Name)
-		{
-		case "ShouldAllowRunToBegin":
-			return Task.FromResult(result: true);
-		case "LocalPlayerDisconnected":
-			MainFile.Logger.Info("[重载] 临时大厅收到本地断线：" + (args != null && args.Length > 0 ? args[0] : null));
-			return null;
-		default:
-			return null;
-		}
+		MainFile.Logger.Info($"[重载] 临时大厅收到本地断线：{info}");
 	}
 }

@@ -75,7 +75,6 @@ internal static class Reloader
 		"MapSelectionSynchronizer",
 		"TreasureRoomRelicSynchronizer",
 		"HoveredModelTracker",
-		"MerchantSynchronizer",
 		"RunLocationTargetedBuffer",
 		"ActChangeSynchronizer"
 	};
@@ -451,7 +450,7 @@ internal static class Reloader
 			net.SendMessage(new GetOutGoMessage { seq = _activeSeq });
 		}
 
-		LoadRunLobby lobby = new LoadRunLobby(net, SilentLobbyListener.Create(), save);
+		LoadRunLobby lobby = new LoadRunLobby(net, new SilentLobbyListener(), save);
 		try
 		{
 			// 只有在线的人进大厅；存档里其他还没回来的人照原版读档那样保持断线，回来后可以重新加入
