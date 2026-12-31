@@ -245,8 +245,16 @@ internal static class Reloader
 		{
 			return;
 		}
+		string? problem = senderId != client.HostNetId
+			? "发送者不是房主"
+			: PrepareValidator.Check(message, RunManager.Instance!.DebugOnlyGetState(), client.NetId, client.HostNetId);
+		if (problem != null)
+		{
+			MainFile.Logger.Warn("[客户端] 拒绝房主的踢人请求：" + problem);
+			return;
+		}
 		_activeSeq = message.seq;
-		_hostId = senderId;
+		_hostId = client.HostNetId;
 		try
 		{
 			ReloadQuiescence.Begin(client);

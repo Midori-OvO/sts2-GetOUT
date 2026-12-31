@@ -22,6 +22,8 @@ internal static class Patches
 	/// <summary>局内踢人必需的补丁。任何一个失败，整个 mod 停用。</summary>
 	public static void RegisterCore(ModPatcher patcher)
 	{
+		patcher.RegisterPatch<HostPacketPatch>();
+		patcher.RegisterPatch<ClientPacketPatch>();
 		patcher.RegisterPatch<SaveRunPatch>();
 		patcher.RegisterPatch<RecordInitialStatePatch>();
 		patcher.RegisterPatch<RunCleanUpPatch>();

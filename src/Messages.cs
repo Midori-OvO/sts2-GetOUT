@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using MegaCrit.Sts2.Core.Logging;
 using MegaCrit.Sts2.Core.Multiplayer.Serialization;
 using MegaCrit.Sts2.Core.Multiplayer.Transport;
@@ -44,6 +45,11 @@ public struct GetOutPrepareMessage : INetMessage
 	public void Deserialize(PacketReader reader)
 	{
 		seq = reader.ReadUInt();
+		// mod 停用时消息类型仍会被游戏注册，这时不解析内容
+		if (!PacketGate.Active)
+		{
+			return;
+		}
 		run = reader.Read<SerializableRun>();
 		kicked = ReadIds(reader);
 		online = ReadIds(reader);
@@ -61,6 +67,11 @@ public struct GetOutPrepareMessage : INetMessage
 	private static List<ulong> ReadIds(PacketReader reader)
 	{
 		int count = reader.ReadInt();
+		// 数量来自网络，先确认包里真有这么多数据再分配
+		if (count < 0 || count > ((long)reader.Buffer.Length * 8 - reader.BitPosition) / 64)
+		{
+			throw new InvalidDataException($"玩家数量无效：{count}");
+		}
 		List<ulong> ids = new List<ulong>(count);
 		for (int i = 0; i < count; i++)
 		{

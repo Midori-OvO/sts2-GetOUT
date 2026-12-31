@@ -33,6 +33,7 @@ public static class MainFile
 			{
 				return;
 			}
+			PacketGate.Active = true;
 
 			// 下面两组失败只影响各自的功能
 			ModPatcher lobby = RitsuLibFramework.CreatePatcher(ModId, "lobby", "lobby");
